@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Serif+Display&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{
+  font-family:'DM Sans',sans-serif;
+  background:#f0f4f8;
+  color:#1e2d3d;
+  min-height:100vh;
+  padding:32px 24px 60px;
+}
+
+/* PAGE HEADER */
+.page-header{
+  text-align:center;
+  margin-bottom:40px;
+}
+.page-header .badge{
+  display:inline-block;
+  background:#0a2240;color:white;
+  font-size:10px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;
+  padding:5px 16px;border-radius:20px;margin-bottom:14px;
+}
+.page-header h1{
+  font-family:'DM Serif Display',serif;
+  font-size:32px;font-weight:400;
+  color:#0a2240;margin-bottom:6px;
+}
+.page-header p{
+  font-size:13px;color:#64748b;
+  max-width:600px;margin:0 auto;
+}
+
+/* DIAGRAM WRAPPER */
+.diagram{
+  max-width:1180px;
+  margin:0 auto;
+  display:flex;
+  flex-direction:column;
+  gap:0;
+}
+
+/* CONNECTOR ARROW */
+.connector{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:10px 0;
+  gap:12px;
+}
+.connector-line{
+  width:2px;
+  height:36px;
+  background:linear-gradient(to bottom,#94a3b8,#cbd5e1);
+  position:relative;
+}
+.connector-line::after{
+  content:'';
+  position:absolute;
+  bottom:-6px;left:50%;
+  transform:translateX(-50%);
+  border-left:6px solid transparent;
+  border-right:6px solid transparent;
+  border-top:8px solid #94a3b8;
+}
+.connector-label{
+  font-size:10px;font-weight:600;letter-spacing:0.08em;
+  color:#94a3b8;text-transform:uppercase;
+  background:#f0f4f8;padding:2px 10px;border-radius:10px;
+  border:1px solid #e2e8f0;
+}
+.connector-wide{
+  display:flex;flex-direction:column;
+  align-items:center;gap:4px;
+  padding:12px 0;
+}
+.connector-wide-line{
+  width:2px;height:28px;
+  background:linear-gradient(to bottom,#94a3b8,#cbd5e1);
+  position:relative;
+}
+.connector-wide-line::after{
+  content:'';
+  position:absolute;
+  bottom:-6px;left:50%;
+  transform:translateX(-50%);
+  border-left:5px solid transparent;
+  border-right:5px solid transparent;
+  border-top:7px solid #94a3b8;
+}
+
+/* LAYER WRAPPER */
+.layer{
+  background:white;
+  border:1.5px solid #e2e8f0;
+  border-radius:14px;
+  box-shadow:0 2px 12px rgba(0,0,0,0.06);
+  overflow:hidden;
+}
+.layer-header{
+  padding:14px 22px;
+  display:flex;align-items:center;gap:12px;
+  border-bottom:1px solid #f1f5f9;
+}
+.layer-num{
+  width:28px;height:28px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:700;flex-shrink:0;
+  color:white;
+}
+.layer-title{
+  font-size:14px;font-weight:700;color:#0a2240;
+}
+.layer-sub{
+  font-size:11px;color:#94a3b8;margin-top:1px;
+}
+.layer-body{
+  padding:18px 20px;
+}
+
+/* SOURCE GRID */
+.source-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:10px;
+}
+.source-card{
+  border:1.5px solid #e2e8f0;
+  border-radius:8px;padding:12px 14px;
+  background:#fafcff;
+  transition:box-shadow 0.15s;
+  position:relative;
+  overflow:hidden;
+}
+.source-card::before{
+  content:'';
+  position:absolute;top:0;left:0;right:0;height:3px;
+}
+.source-card.live::before{background:#16a34a;}
+.source-card.cached::before{background:#d97706;}
+.source-card-top{
+  display:flex;justify-content:space-between;align-items:flex-start;
+  margin-bottom:6px;
+}
+.source-icon{font-size:18px;margin-bottom:4px;}
+.source-name{font-size:12px;font-weight:700;color:#1e293b;}
+.source-url{font-size:9px;color:#94a3b8;font-family:'IBM Plex Mono',monospace;margin-bottom:4px;}
+.source-method{font-size:9px;padding:2px 7px;border-radius:3px;font-family:'IBM Plex Mono',monospace;background:#f1f5f9;color:#475569;}
+.status-live{font-size:9px;font-weight:700;color:#16a34a;display:flex;align-items:center;gap:3px;}
+.status-live::before{content:'';width:5px;height:5px;border-radius:50%;background:#16a34a;flex-shrink:0;animation:blink 2s ease-in-out infinite;}
+.status-cached{font-size:9px;font-weight:600;color:#d97706;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
+
+/* PIPELINE */
+.pipeline{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:10px;
+}
+.pipe-step{
+  background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:8px;
+  padding:14px;text-align:center;
+  position:relative;
+}
+.pipe-step::after{
+  content:'→';
+  position:absolute;right:-14px;top:50%;transform:translateY(-50%);
+  color:#cbd5e1;font-size:16px;font-weight:300;
+  pointer-events:none;
+}
+.pipe-step:last-child::after{display:none;}
+.pipe-icon{font-size:22px;margin-bottom:7px;}
+.pipe-name{font-size:12px;font-weight:600;color:#1e293b;margin-bottom:3px;}
+.pipe-desc{font-size:10px;color:#94a3b8;line-height:1.5;}
+
+/* API GRID */
+.api-grid{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:10px;
+}
+.api-card{
+  background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:8px;
+  padding:12px;
+}
+.api-method{
+  font-size:9px;font-weight:700;padding:2px 7px;border-radius:3px;
+  font-family:'IBM Plex Mono',monospace;
+  background:#dbeafe;color:#1d4ed8;
+  display:inline-block;margin-bottom:6px;
+}
+.api-endpoint{
+  font-size:10px;font-family:'IBM Plex Mono',monospace;
+  color:#475569;margin-bottom:4px;font-weight:500;
+}
+.api-desc{font-size:10px;color:#94a3b8;line-height:1.45;}
+
+/* FRONTEND GRID */
+.frontend-grid{
+  display:grid;
+  grid-template-columns:repeat(5,1fr);
+  gap:10px;
+}
+.page-card{
+  background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:8px;
+  padding:14px;text-align:center;
+}
+.page-emoji{font-size:22px;margin-bottom:8px;}
+.page-name{font-size:12px;font-weight:700;color:#1e293b;margin-bottom:6px;}
+.page-features{text-align:left;}
+.page-feature{
+  font-size:10px;color:#64748b;
+  padding:2px 0;display:flex;align-items:flex-start;gap:5px;
+  border-bottom:1px solid #f1f5f9;
+}
+.page-feature:last-child{border-bottom:none;}
+.page-feature::before{content:'·';color:#94a3b8;flex-shrink:0;}
+
+/* TECH STACK */
+.tech-row{
+  display:flex;flex-wrap:wrap;gap:8px;
+}
+.tech-badge{
+  display:flex;align-items:center;gap:6px;
+  padding:6px 12px;border-radius:6px;
+  border:1.5px solid #e2e8f0;background:white;
+  font-size:11px;font-weight:600;color:#334155;
+}
+.tech-badge .t-cat{
+  font-size:9px;font-weight:400;color:#94a3b8;
+  border-left:1px solid #e2e8f0;padding-left:6px;margin-left:2px;
+}
+
+/* JUDGING ROW */
+.judging-grid{
+  display:grid;
+  grid-template-columns:repeat(5,1fr);
+  gap:10px;
+}
+.judge-card{
+  background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:8px;
+  padding:14px;text-align:center;
+}
+.judge-score{
+  font-family:'DM Serif Display',serif;
+  font-size:28px;color:#0a2240;margin-bottom:4px;
+}
+.judge-name{font-size:11px;font-weight:700;color:#334155;margin-bottom:6px;}
+.judge-desc{font-size:10px;color:#94a3b8;line-height:1.5;}
+
+/* USER TYPES */
+.user-grid{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:10px;
+}
+.user-card{
+  background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:8px;
+  padding:14px;text-align:center;
+}
+.user-icon{font-size:26px;margin-bottom:8px;}
+.user-name{font-size:12px;font-weight:700;color:#1e293b;margin-bottom:4px;}
+.user-desc{font-size:10px;color:#94a3b8;line-height:1.5;}
+
+/* LEGEND */
+.legend{
+  display:flex;gap:20px;flex-wrap:wrap;
+  justify-content:center;margin-top:32px;
+  padding:16px 24px;background:white;border:1px solid #e2e8f0;
+  border-radius:10px;max-width:700px;margin-left:auto;margin-right:auto;
+}
+.legend-item{display:flex;align-items:center;gap:7px;font-size:11px;color:#475569;}
+.legend-color{width:14px;height:14px;border-radius:3px;flex-shrink:0;}
+
+/* FOOTER NOTE */
+.foot-note{
+  text-align:center;margin-top:28px;
+  font-size:11px;color:#94a3b8;
+}
+.foot-note strong{color:#475569;}
+
+/* FLOW ARROW GROUP */
+.multi-arrow{
+  display:flex;align-items:flex-start;justify-content:center;
+  padding:8px 0;gap:20px;
+}
+.arrow-col{display:flex;flex-direction:column;align-items:center;}
+.arrow-shaft{width:2px;height:32px;background:#cbd5e1;}
+.arrow-head{
+  border-left:5px solid transparent;
+  border-right:5px solid transparent;
+  border-top:7px solid #cbd5e1;
+}
+.arrow-label-sm{font-size:9px;color:#94a3b8;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:3px;}
+
+@media print {
+  body{background:white;padding:20px;}
+  .layer{box-shadow:none;}
+}
+</style>
+</head>
+<body>
+
+
+
+  <!-- ══════════════════ LAYER 0: USERS ══════════════════ -->
+  <div class="layer">
+    <div class="layer-header">
+      <div class="layer-num" style="background:#64748b;">👤</div>
+      <div>
+        <div class="layer-title">TARGET USERS</div>
+        <div class="layer-sub">Who uses the MedFusion Dashboard</div>
+      </div>
+    </div>
+    <div class="layer-body">
+      <div class="user-grid">
+        <div class="user-card">
+          <div class="user-icon">👨‍⚕️</div>
+          <div class="user-name">Public Health Officials</div>
+          <div class="user-desc">Monitor active outbreaks, track disease spread, make policy decisions</div>
+        </div>
+        <div class="user-card">
+          <div class="user-icon">🔬</div>
+          <div class="user-name">Researchers & Scientists</div>
+          <div class="user-desc">Analyse disease trends, explore genomic associations, study drug interactions</div>
+        </div>
+        <div class="user-card">
+          <div class="user-icon">🏛️</div>
+          <div class="user-name">Policymakers & Govt</div>
+          <div class="user-desc">Data-driven health policy, resource allocation, epidemic preparedness</div>
+        </div>
+        <div class="user-card">
+          <div class="user-icon">🎓</div>
+          <div class="user-name">Students & Educators</div>
+          <div class="user-desc">UG/PG education in epidemiology, bioinformatics, public health</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONNECTOR -->
+  <div class="connector-wide">
+    <div class="connector-label">Searches disease / ICD code / region</div>
+    <div class="connector-wide-line"></div>
+  </div>
+
+  <!-- ══════════════════ LAYER 1: FRONTEND ══════════════════ -->
+  <div class="layer">
+    <div class="layer-header">
+      <div class="layer-num" style="background:#1a4f8a;">5</div>
+      <div>
+        <div class="layer-title">LAYER 5 — FRONTEND DASHBOARD</div>
+        <div class="layer-sub">Government-grade web interface · HTML5 + CSS3 + Vanilla JS · Leaflet.js · Chart.js</div>
+      </div>
+    </div>
+    <div class="layer-body">
+      <div class="frontend-grid">
+        <div class="page-card" style="border-color:#bfdbfe;">
+          <div class="page-emoji">🏠</div>
+          <div class="page-name" style="color:#1a4f8a;">Home Dashboard</div>
+          <div class="page-features">
+            <div class="page-feature">Global stats cards (5)</div>
+            <div class="page-feature">Real Leaflet world map</div>
+            <div class="page-feature">4 switchable tile layers</div>
+            <div class="page-feature">20 outbreak markers</div>
+            <div class="page-feature">CDC / ECDC / FluView charts</div>
+            <div class="page-feature">Live alert feed</div>
+            <div class="page-feature">Country cases table</div>
+          </div>
+        </div>
+        <div class="page-card" style="border-color:#fde8c8;">
+          <div class="page-emoji">🔍</div>
+          <div class="page-name" style="color:#d97706;">Disease Surveillance</div>
+          <div class="page-features">
+            <div class="page-feature">ICD-10 / ICD-11 taxonomy</div>
+            <div class="page-feature">Alert level (4 levels)</div>
+            <div class="page-feature">12-month trend chart</div>
+            <div class="page-feature">7-day ARIMA forecast</div>
+            <div class="page-feature">Gene-Drug network SVG</div>
+            <div class="page-feature">Risk factors panel</div>
+            <div class="page-feature">Prevention strategies</div>
+          </div>
+        </div>
+        <div class="page-card" style="border-color:#fca5a5;">
+          <div class="page-emoji">🚨</div>
+          <div class="page-name" style="color:#c0392b;">Outbreak Alerts</div>
+          <div class="page-features">
+            <div class="page-feature">12 live alerts</div>
+            <div class="page-feature">4 severity levels</div>
+            <div class="page-feature">Filter by source</div>
+            <div class="page-feature">Filter by severity</div>
+            <div class="page-feature">Source attribution</div>
+            <div class="page-feature">Date + location</div>
+            <div class="page-feature">Summary cards</div>
+          </div>
+        </div>
+        <div class="page-card" style="border-color:#bbf7d0;">
+          <div class="page-emoji">🇮🇳</div>
+          <div class="page-name" style="color:#16a34a;">India Focus</div>
+          <div class="page-features">
+            <div class="page-feature">IHME GHDx India data</div>
+            <div class="page-feature">8 diseases tracked</div>
+            <div class="page-feature">Incidence per 100K</div>
+            <div class="page-feature">DALYs trend chart</div>
+            <div class="page-feature">2015–2024 trend</div>
+            <div class="page-feature">Disease burden table</div>
+            <div class="page-feature">IDSP integration</div>
+          </div>
+        </div>
+        <div class="page-card" style="border-color:#e9d5ff;">
+          <div class="page-emoji">🔗</div>
+          <div class="page-name" style="color:#7c3aed;">Data Sources</div>
+          <div class="page-features">
+            <div class="page-feature">All 9 sources listed</div>
+            <div class="page-feature">Live / Cached status</div>
+            <div class="page-feature">Access method shown</div>
+            <div class="page-feature">Source descriptions</div>
+            <div class="page-feature">Direct source links</div>
+            <div class="page-feature">Connection stats</div>
+            <div class="page-feature">Attribution docs</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONNECTOR -->
+  <div class="connector-wide">
+    <div class="connector-label">HTTP requests via JSON REST API</div>
+    <div class="connector-wide-line"></div>
+  </div>
+
+  <!-- ══════════════════ LAYER 2: FASTAPI BACKEND ══════════════════ -->
+  <div class="layer">
+    <div class="layer-header">
+      <div class="layer-num" style="background:#0a2240;">4</div>
+      <div>
+        <div class="layer-title">LAYER 4 — FASTAPI BACKEND (Python 3.10+)</div>
+        <div class="layer-sub">REST API server · Auto-generated Swagger docs at /docs · CORS enabled · uvicorn ASGI</div>
+      </div>
+    </div>
+    <div class="layer-body">
+      <div class="api-grid">
+        <div class="api-card">
+          <span class="api-method">GET</span>
+          <div class="api-endpoint">/api/search?q=dengue</div>
+          <div class="api-desc">Unified disease intelligence search — ICD-10/11, trend, forecast, genomics, drugs</div>
+        </div>
+        <div class="api-card">
+          <span class="api-method">GET</span>
+          <div class="api-endpoint">/api/search/forecast</div>
+          <div class="api-desc">7-day ARIMA outbreak forecast with confidence intervals</div>
+        </div>
+        <div class="api-card">
+          <span class="api-method">GET</span>
+          <div class="api-endpoint">/api/search/alerts</div>
+          <div class="api-desc">Consolidated live alerts from all 9 sources</div>
+        </div>
+        <div class="api-card">
+          <span class="api-method">GET</span>
+          <div class="api-endpoint">/api/search/heatmap</div>
+          <div class="api-desc">Geographic outbreak intensity data for world map markers</div>
+        </div>
+        <div class="api-card">
+          <span class="api-method">GET</span>
+          <div class="api-endpoint">/api/cdc/stats</div>
+          <div class="api-desc">CDC Open Data Portal disease statistics and outbreak reports</div>
+        </div>
+        <div class="api-card">
+          <span class="api-method">GET</span>
+          <div class="api-endpoint">/api/disease/global</div>
+          <div class="api-desc">disease.sh real-time global disease statistics</div>
+        </div>
+        <div class="api-card">
+          <span class="api-method">GET</span>
+          <div class="api-endpoint">/api/who/indicators</div>
+          <div class="api-desc">WHO GHO OData — global health indicators, mortality rates</div>
+        </div>
+        <div class="api-card">
+          <span class="api-method">GET</span>
+          <div class="api-endpoint">/api/fluview/alerts</div>
+          <div class="api-desc">CDC FluView RSS — weekly ILI percentage, influenza subtype data</div>
+        </div>
+        <div class="api-card">
+          <span class="api-method">GET</span>
+          <div class="api-endpoint">/api/healthmap/alerts</div>
+          <div class="api-desc">HealthMap automated outbreak monitoring alerts globally</div>
+        </div>
+        <div class="api-card">
+          <span class="api-method">GET</span>
+          <div class="api-endpoint">/api/promed/feed</div>
+          <div class="api-desc">ProMED Mail RSS — expert-moderated infectious disease outbreak reports</div>
+        </div>
+        <div class="api-card">
+          <span class="api-method">GET</span>
+          <div class="api-endpoint">/api/ihme/india</div>
+          <div class="api-desc">IHME GHDx India — disease burden, DALYs, incidence rates 2015–2024</div>
+        </div>
+        <div class="api-card">
+          <span class="api-method">GET</span>
+          <div class="api-endpoint">/api/ecdc/data</div>
+          <div class="api-desc">ECDC European surveillance — weekly case reports by country</div>
+        </div>
+        <div class="api-card">
+          <span class="api-method">GET</span>
+          <div class="api-endpoint">/api/ukgov/stats</div>
+          <div class="api-desc">UK Gov Health — NHS surveillance, wastewater monitoring</div>
+        </div>
+        <div class="api-card">
+          <span class="api-method">GET</span>
+          <div class="api-endpoint">/api/genomics/genes</div>
+          <div class="api-desc">NCBI OMIM + Open Targets — disease-gene associations ranked by evidence</div>
+        </div>
+        <div class="api-card">
+          <span class="api-method">GET</span>
+          <div class="api-endpoint">/api/drugs/info</div>
+          <div class="api-desc">PubChem PUG-REST + WHO EML — drug mechanisms, Essential Medicines status</div>
+        </div>
+        <div class="api-card">
+          <span class="api-method">GET</span>
+          <div class="api-endpoint">/api/search/sources/status</div>
+          <div class="api-desc">Live health check — connection status for all 9 data sources</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONNECTOR -->
+  <div class="connector-wide">
+    <div class="connector-label">Data normalization → Unified JSON schema → Storage</div>
+    <div class="connector-wide-line"></div>
+  </div>
+
+  <!-- ══════════════════ LAYER 3: DATA PIPELINE ══════════════════ -->
+  <div class="layer">
+    <div class="layer-header">
+      <div class="layer-num" style="background:#7c3aed;">3</div>
+      <div>
+        <div class="layer-title">LAYER 3 — DATA PROCESSING PIPELINE</div>
+        <div class="layer-sub">Ingestion → Cleaning → Normalization → Analytics → Storage</div>
+      </div>
+    </div>
+    <div class="layer-body">
+      <div class="pipeline">
+        <div class="pipe-step">
+          <div class="pipe-icon">📥</div>
+          <div class="pipe-name">Ingestion</div>
+          <div class="pipe-desc">httpx async HTTP client fetches REST APIs, feedparser parses RSS feeds, CSV download for IHME</div>
+        </div>
+        <div class="pipe-step">
+          <div class="pipe-icon">🧹</div>
+          <div class="pipe-name">Cleaning</div>
+          <div class="pipe-desc">Remove duplicates, handle nulls, parse dates, extract geo coordinates, validate case counts</div>
+        </div>
+        <div class="pipe-step">
+          <div class="pipe-icon">🔄</div>
+          <div class="pipe-name">Normalisation</div>
+          <div class="pipe-desc">Unified schema: {disease, region, country, date, cases, deaths, source, alert_level, lat, lng}</div>
+        </div>
+        <div class="pipe-step">
+          <div class="pipe-icon">📊</div>
+          <div class="pipe-name">Analytics</div>
+          <div class="pipe-desc">ARIMA 7-day forecast, Z-score anomaly detection, growth rate calc, ICD-11 taxonomy mapping</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONNECTOR -->
+  <div class="connector-wide">
+    <div class="connector-label">REST API · OData · RSS · CSV · Web Scraping</div>
+    <div class="connector-wide-line"></div>
+  </div>
+
+  <!-- ══════════════════ LAYER 2: INTELLIGENCE ══════════════════ -->
+  <div class="layer">
+    <div class="layer-header">
+      <div class="layer-num" style="background:#0891b2;">2</div>
+      <div>
+        <div class="layer-title">LAYER 2 — INTELLIGENCE & BIOMEDICAL KNOWLEDGE</div>
+        <div class="layer-sub">Genomics · Therapeutics · ICD Classification · Epidemiological Analytics</div>
+      </div>
+    </div>
+    <div class="layer-body">
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;">
+        <div class="pipe-step" style="border-color:#bae6fd;background:#f0f9ff;">
+          <div class="pipe-icon">🧬</div>
+          <div class="pipe-name">Genomic Layer</div>
+          <div class="pipe-desc">NCBI Gene API + NCBI OMIM — disease-gene associations ranked by evidence score (0–100%)</div>
+        </div>
+        <div class="pipe-step" style="border-color:#bbf7d0;background:#f0fdf4;">
+          <div class="pipe-icon">💊</div>
+          <div class="pipe-name">Therapeutic Layer</div>
+          <div class="pipe-desc">PubChem PUG-REST — drug mechanisms, WHO Essential Medicines List status, CID lookup</div>
+        </div>
+        <div class="pipe-step" style="border-color:#fde8c8;background:#fff7ed;">
+          <div class="pipe-icon">🏷️</div>
+          <div class="pipe-name">ICD Classification</div>
+          <div class="pipe-desc">ICD-10 + ICD-11 taxonomy — disease categories, subtypes, ontology cross-references</div>
+        </div>
+        <div class="pipe-step" style="border-color:#e9d5ff;background:#faf5ff;">
+          <div class="pipe-icon">🔮</div>
+          <div class="pipe-name">Predictive Analytics</div>
+          <div class="pipe-desc">ARIMA time-series forecasting — 7-day predictions with 87%–113% confidence intervals</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONNECTOR -->
+  <div class="connector-wide">
+    <div class="connector-label">Live API calls · RSS parsing · CSV ingestion · Web scraping</div>
+    <div class="connector-wide-line"></div>
+  </div>
+
+  <!-- ══════════════════ LAYER 1: DATA SOURCES ══════════════════ -->
+  <div class="layer">
+    <div class="layer-header">
+      <div class="layer-num" style="background:#16a34a;">1</div>
+      <div>
+        <div class="layer-title">LAYER 1 — DATA SOURCES (All 9 Required · MedFusion Hackfest)</div>
+        <div class="layer-sub">Real-world public health surveillance platforms used by WHO, CDC, ECDC, and global health agencies</div>
+      </div>
+    </div>
+    <div class="layer-body">
+      <div class="source-grid">
+
+        <div class="source-card live">
+          <div class="source-icon">🇺🇸</div>
+          <div class="source-card-top">
+            <div>
+              <div class="source-name">CDC Open Data Portal</div>
+              <div class="source-url">data.cdc.gov</div>
+            </div>
+            <div class="status-live">LIVE</div>
+          </div>
+          <div style="font-size:10px;color:#64748b;margin-bottom:6px;">Disease statistics, outbreak reports, public health surveillance datasets. Updated weekly.</div>
+          <span class="source-method">REST API</span>
+        </div>
+
+        <div class="source-card live">
+          <div class="source-icon">🌐</div>
+          <div class="source-card-top">
+            <div>
+              <div class="source-name">disease.sh</div>
+              <div class="source-url">disease.sh/v3</div>
+            </div>
+            <div class="status-live">LIVE</div>
+          </div>
+          <div style="font-size:10px;color:#64748b;margin-bottom:6px;">Real-time global disease statistics. Open-source community API covering COVID-19 and more.</div>
+          <span class="source-method">REST API</span>
+        </div>
+
+        <div class="source-card live">
+          <div class="source-icon">🌍</div>
+          <div class="source-card-top">
+            <div>
+              <div class="source-name">WHO Global Health Observatory</div>
+              <div class="source-url">ghoapi.azureedge.net</div>
+            </div>
+            <div class="status-live">LIVE</div>
+          </div>
+          <div style="font-size:10px;color:#64748b;margin-bottom:6px;">Global health indicators, country-level mortality, disease burden via OData API.</div>
+          <span class="source-method">OData API</span>
+        </div>
+
+        <div class="source-card live">
+          <div class="source-icon">🦠</div>
+          <div class="source-card-top">
+            <div>
+              <div class="source-name">CDC FluView</div>
+              <div class="source-url">cdc.gov/fluview</div>
+            </div>
+            <div class="status-live">LIVE</div>
+          </div>
+          <div style="font-size:10px;color:#64748b;margin-bottom:6px;">Weekly influenza-like illness (ILI) percentage, virology data, hospitalization rates.</div>
+          <span class="source-method">RSS Feed</span>
+        </div>
+
+        <div class="source-card live">
+          <div class="source-icon">🗺️</div>
+          <div class="source-card-top">
+            <div>
+              <div class="source-name">HealthMap</div>
+              <div class="source-url">healthmap.org</div>
+            </div>
+            <div class="status-live">LIVE</div>
+          </div>
+          <div style="font-size:10px;color:#64748b;margin-bottom:6px;">Boston Children's Hospital automated real-time outbreak monitoring from news and official sources.</div>
+          <span class="source-method">API + Scraping</span>
+        </div>
+
+        <div class="source-card live">
+          <div class="source-icon">📡</div>
+          <div class="source-card-top">
+            <div>
+              <div class="source-name">ProMED Mail</div>
+              <div class="source-url">promedmail.org</div>
+            </div>
+            <div class="status-live">LIVE</div>
+          </div>
+          <div style="font-size:10px;color:#64748b;margin-bottom:6px;">ISID expert-moderated infectious disease outbreak reports. Recognised WHO reporting source.</div>
+          <span class="source-method">RSS Feed</span>
+        </div>
+
+        <div class="source-card cached">
+          <div class="source-icon">📊</div>
+          <div class="source-card-top">
+            <div>
+              <div class="source-name">IHME GHDx India</div>
+              <div class="source-url">ghdx.healthdata.org</div>
+            </div>
+            <div class="status-cached">◌ CACHED</div>
+          </div>
+          <div style="font-size:10px;color:#64748b;margin-bottom:6px;">India-specific disease burden, DALYs, incidence rates. Global Burden of Disease study data.</div>
+          <span class="source-method">CSV + API</span>
+        </div>
+
+        <div class="source-card live">
+          <div class="source-icon">🇪🇺</div>
+          <div class="source-card-top">
+            <div>
+              <div class="source-name">ECDC Databases</div>
+              <div class="source-url">ecdc.europa.eu</div>
+            </div>
+            <div class="status-live">LIVE</div>
+          </div>
+          <div style="font-size:10px;color:#64748b;margin-bottom:6px;">European disease surveillance, EPIS threat reports, weekly case distributions by country.</div>
+          <span class="source-method">REST API</span>
+        </div>
+
+        <div class="source-card live">
+          <div class="source-icon">🇬🇧</div>
+          <div class="source-card-top">
+            <div>
+              <div class="source-name">UK Gov Health Statistics</div>
+              <div class="source-url">digital.nhs.uk</div>
+            </div>
+            <div class="status-live">LIVE</div>
+          </div>
+          <div style="font-size:10px;color:#64748b;margin-bottom:6px;">NHS Digital + UKHSA — respiratory surveillance, wastewater monitoring, vaccine coverage.</div>
+          <span class="source-method">API + Scraping</span>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>
